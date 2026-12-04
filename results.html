@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Project results · CSE 151B</title>
+  <meta name="description" content="Compare CSE 151B project results on the staff and peer benchmarks, across original and rerun models.">
+  <link rel="stylesheet" href="style.css"><link rel="stylesheet" href="assets/results.css?v=20261204-anthony">
+  <script src="assets/results.js?v=20261204-anthony" defer></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header><div class="wrap heading"><div><p class="eyebrow">UC San Diego · Fall 2026</p><h1>CSE 151B <span>| Introduction to Deep Learning</span></h1></div><nav aria-label="Course pages"><a href="index.html">Schedule</a><a href="project.html">Project</a><a href="results.html" aria-current="page">Project results</a><a href="grading.html">Logistics &amp; Grading</a><a href="staff.html">Staff &amp; Office Hours</a></nav></div></header>
+<main id="content" class="results-page">
+  <div class="results-intro"><h2>Project results</h2><p><strong>Original</strong> uses the submitted model. <strong>Rerun</strong> is on fresh training data.</p></div>
+  <div class="mission-picker" role="group" aria-label="Choose a mission">
+    <button type="button" data-mission="m1" aria-pressed="true"><span>Mission 1</span>Data efficiency</button>
+    <button type="button" data-mission="m2" aria-pressed="false"><span>Mission 2</span>Fine-tuning efficiency</button>
+    <button type="button" data-mission="m3" aria-pressed="false"><span>Mission 3</span>Retention</button>
+  </div>
+  <p id="load-status" role="status">Loading results…</p>
+  <div id="results-content" hidden>
+  <section id="staff-results" aria-labelledby="staff-heading">
+    <div class="section-heading"><h3 id="staff-heading">Staff benchmark</h3></div>
+    <p id="staff-description" class="benchmark-description"></p>
+    <div class="table-toolbar"><label for="rank-order">Order by <select id="rank-order"><option value="original">Original rank</option><option value="rerun">Rerun rank</option></select></label></div>
+    <div class="results-table-scroll" tabindex="0" role="region" aria-label="Staff rankings, scroll horizontally on small screens"><table class="results-table"><caption id="staff-caption" class="sr-only">Staff benchmark scores</caption><thead><tr><th scope="col">Model / team</th><th scope="col">Original rank</th><th scope="col">Original score</th><th scope="col">Rerun rank</th><th scope="col">Rerun score</th></tr></thead><tbody id="staff-rows"></tbody></table></div>
+  </section>
+  <details id="kiara-explanation" class="method-explanation">
+    <summary><span>Kiara’s approach <span class="method-topic">Gradient-based data selection</span></span></summary>
+    <article class="method-body" aria-label="Kiara’s Mission 1 explanation">
+      <p class="method-byline">By Kiara, teaching assistant</p>
+      <p>I implemented a gradient-based data selection algorithm to identify the most useful 100 examples from the pool of 10,000. The motivation behind this approach was that training on examples whose gradients align with the validation gradient could help reduce validation loss. My final approach involved averaging the gradients of 96 validation examples to obtain a reference gradient, ranking each training example based on its dot product with this reference, and fine-tuning the model on the top 100 examples for three epochs.</p>
+      <p>I experimented with using all LayerNorm layers, cosine similarity, different reference set sizes, longer scoring contexts, and length-balanced selection while keeping the training hyperparameters constant.</p>
+      <p>Although my initial approach using 24 reference examples achieved the lowest validation perplexity, further evaluation showed that the 96-reference approach performed better in terms of instruction following and story quality, despite having slightly higher perplexity. This led me to select the 96-reference approach as my final method.</p>
+      <div class="results-table-scroll" tabindex="0" role="region" aria-label="Table 1. Comparison of data selection strategies"><table class="results-table explanation-table"><caption>Table 1. Comparison of data selection strategies</caption><thead><tr><th scope="col">Selection strategy</th><th scope="col">Validation perplexity ↓</th></tr></thead><tbody>
+      <tr><th scope="row">Dot product – 24 reference examples</th><td>4.6152</td></tr>
+      <tr><th scope="row">Length-balanced selection</th><td>4.6257</td></tr>
+      <tr><th scope="row">384-token scoring</th><td>4.6286</td></tr>
+      <tr><th scope="row">Cosine similarity</th><td>4.6362</td></tr>
+      <tr><th scope="row"><strong>Dot product – 96 reference examples (final method)</strong></th><td><strong>4.6520</strong></td></tr>
+      <tr><th scope="row">Random selection (seed 2027)</th><td>4.7084</td></tr>
+      <tr><th scope="row">All LayerNorm layers</th><td>4.7663</td></tr>
+      </tbody></table></div>
+      <p>My final selection strategy achieved lower validation perplexity than randomly selecting 100 training examples, although these perplexity results should be considered exploratory due to some overlap between the reference and validation evaluation sets. One of my main observations was that lower perplexity did not necessarily translate to better instruction-following abilities.</p>
+      <p>For my custom benchmark, I designed 36 story-generation prompts across 12 scenarios with three levels of difficulty, along with 10 instruction-sensitivity tests. To keep evaluation computationally inexpensive, I used deterministic checks to assess whether generated stories included required events, words, sentences, and dialogue. The sensitivity tests measured whether changing an instruction caused the model to assign higher probabilities to a corresponding continuation. These metrics were combined with perplexity to produce an overall benchmark score.</p>
+      <p>While my fine-tuned model showed considerable improvements over the base model, both models achieved a strict success rate of 0%, meaning neither generated a story that satisfied every requirement in its prompt. This suggests that although fine-tuning on just 1% of the available training data improved the model&#x27;s ability to follow individual instructions, following multiple constraints simultaneously remained a challenge.</p>
+      <div class="results-table-scroll" tabindex="0" role="region" aria-label="Table 2. Custom benchmark results"><table class="results-table explanation-table"><caption>Table 2. Custom benchmark results</caption><thead><tr><th scope="col">Metric</th><th scope="col">Base model</th><th scope="col">Fine-tuned model</th></tr></thead><tbody>
+      <tr><th scope="row">Full-entry perplexity ↓</th><td>67.70</td><td>18.06</td></tr>
+      <tr><th scope="row">Instruction adherence ↑</th><td>6.25%</td><td>25.58%</td></tr>
+      <tr><th scope="row">Overall custom score ↑</th><td>6.62</td><td>14.88</td></tr>
+      <tr><th scope="row">Strict success ↑</th><td>0%</td><td>0%</td></tr>
+      </tbody></table></div>
+    </article>
+  </details>
+  <details id="tiger-explanation" class="method-explanation" hidden>
+    <summary><span>Tiger’s approach <span class="method-topic">Efficient fine-tuning</span></span></summary>
+    <article class="method-body" aria-label="Tiger’s Mission 2 explanation">
+      <p class="method-byline">By Tiger, teaching assistant</p>
+      <p><strong>Algorithm.</strong> My first approach was to tune the hyperparameters, as this is usually the most straightforward way to improve training. After running diagnostics with a few candidate choices, I found that a 30-step linear warmup to a peak learning rate of 5e-5, followed by cosine decay to zero, worked best. This decreased validation perplexity from the baseline’s 3.16 to 3.13.</p>
+      <p>My second approach was to reduce padding within each batch, which wastes GPU computation even when padding tokens are masked in the loss. I shuffle all 50,000 entries, sort them by character length, divide them into batches of 8, and shuffle the batches. This cut padding from 29% to 6.4% of tokens and fit 26% more entries into the same time.</p>
+      <p>My third approach was Automatic Mixed Precision (AMP). The model stores its weights in fp32 by default, with expensive computation costs. I enabled AMP so that PyTorch could run forward-pass matrix multiplications in fp16 while keeping operations that require more precision, such as softmax, layer normalization, and the loss, in fp32. I also used GradScaler to scale the loss and unscale the gradients before updating the weights, helping preserve small gradient values in fp16. Together, these approaches let a 20-minute run complete about 7,150–7,650 steps (1.1–1.2 epochs), compared with the baseline’s 2,604 steps (0.42 epochs).</p>
+      <p>Finally, from the halfway point of training, I applied an exponential moving average (EMA) of the weights. This averages weights from previous updates, much as momentum averages past gradients. I tested decays of 0.998, 0.999, and 0.9995 in a single run and selected the best at the end: 0.9995. Overall, validation perplexity fell from 3.16 to 3.062.</p>
+      <p>The preliminary staff benchmark’s Distinct-1 and Distinct-2 scores measure roughly how many unique words and word pairs appear in a generated story. These increased from 0.0501 and 0.0777 to 0.1148 and 0.1711, respectively, suggesting less repetition and better story quality.</p>
+      <div class="results-table-scroll" tabindex="0" role="region" aria-label="Tiger’s training results"><table class="results-table explanation-table"><caption>Training results</caption><thead><tr><th scope="col">Metric</th><th scope="col">Baseline</th><th scope="col">After fine-tuning</th></tr></thead><tbody>
+      <tr><th scope="row">Validation perplexity ↓</th><td>3.16</td><td>3.062</td></tr>
+      <tr><th scope="row">Epochs</th><td>0.42</td><td>1.2</td></tr>
+      <tr><th scope="row">Distinct-1 ↑</th><td>0.0501</td><td>0.1148</td></tr>
+      <tr><th scope="row">Distinct-2 ↑</th><td>0.0777</td><td>0.1711</td></tr>
+      </tbody></table></div>
+      <p><strong>Benchmark.</strong> My benchmark measures how much the model actually uses the instructions, which full-entry perplexity mixes together with general story modeling. It uses 186 TinyStoriesInstruct validation entries from positions 1,000–1,199, which are not used in training. For each entry, I score the real story four times: once after its own header and three more times after replacing its header with those of the next three entries. The header and story are tokenized separately, and replacement wraps around at the end. Only story tokens are scored, making the score deterministic.</p>
+      <p>For each of the 3 × 186 = 558 comparisons, I subtract the mean story loss under the correct header from the mean story loss under a wrong header. The final score is <strong>exp(the average of these 558 loss differences)</strong>.</p>
+      <p>The score indicates how many times higher the story’s perplexity is when the instructions do not match. A model that ignores the header scores 1.0. Higher is better: wrong headers should make a story harder to predict when a model has learned to use the correct instructions.</p>
+      <p>The base model scores <strong>1.117</strong>, so a mismatched header makes the story about 12% harder to predict. My fine-tuned model scores <strong>1.332</strong>, or about 33%. This shows that fine-tuning taught the model to condition its predictions on the summary, required words, and features, rather than only improving its general story modeling.</p>
+    </article>
+  </details>
+  <details id="anthony-explanation" class="method-explanation" hidden>
+    <summary><span>Anthony’s approach <span class="method-topic">Retention, replay, and instruction following</span></span></summary>
+    <article class="method-body" aria-label="Anthony’s Mission 3 explanation">
+      <p class="method-byline">By Anthony, teaching assistant</p>
+      <h4>Recap &amp; Overview</h4>
+      <p>Our goal here is to maximize performance on both the TinyStories task (unconditional generation of stories) and the TinyStoriesInstruct task (conditional generation). We are given a budget of 200 steps on the original TinyStories training, and then 500 steps to learn Instruct while not forgetting the original task. </p>
+      <p>The obvious and straightforward approach that is taken in scenarios like these is to simply mix the data inputs between the two tasks. I will refer to this method as &quot;replay&quot;, where the idea is that we &quot;replay&quot; an entry from TinyStories with probability <i>p</i>, while generally training on Instruct otherwise, and usually a value of <i>p</i> &lt; 0.5 is taken.</p>
+      <p>When it comes to competitions like these, though, typically you can squeeze out gains from methods somewhat more unrelated to the actual problem at focus (here, it would be catastrophic forgetting) by looking at the whole picture.</p>
+      <h4>Data Exploration</h4>
+      <p>One of the first things I like to do when working on a new task is to understand my data: whether it&#x27;s noisy, what it behaves like, what the requirements are, and so on. And not just understanding the general format, but the specifics, like individual stories, are important too! Here&#x27;s an example of a story I loaded from TinyStories with the starter notebook:</p>
+      <pre tabindex="0">Once, there were two friends who were playing in the yard. One was clumsy and the other wasn&#x27;t.␣⏎⏎
+The clumsy one said, â€œLetâ€™s catch a bug!â€⏎⏎
+But the other one disagreed.␣⏎⏎
+The clumsy friend said, â€œWhy donâ€™t you want to catch a bug?â€␣⏎⏎
+The other friend said, â€œBugs can be scary. Letâ€™s play hide and seek instead.â€␣⏎⏎
+The clumsy one disagreed. â€œNo, letâ€™s catch a bug!â€␣⏎⏎</pre>
+      <p>Here, the <code>⏎</code> is put in place of a newline, and the ␣ represents a trailing whitespace. Also, note the garbled text that seems to be in place of the quotation marks. In contrast, here&#x27;s an example from TinyStoriesInstruct:</p>
+      <pre tabindex="0">Random sentence: She calls them for lunch.⏎
+Features: Dialogue⏎
+Summary: Sara and Ben slide on a rug and pretend to be different things until their mom calls them for lunch.⏎
+Story:⏎
+Sara and Ben are playing in the living room. They like to slide on the brown rug. They take turns to run and slide on their feet or on their bellies. They laugh and have fun.⏎
+&quot;Look at me, Sara!&quot; Ben says. He slides on his belly and makes a funny face. &quot;I am a snake!&quot;⏎</pre>
+      <p>Here, quotation marks are normal, we only use a single newline, and there are no trailing whitespaces at all. With a script to automate checking all of these entries, it turns out that this fundamental difference is pervasive throughout the datasets! 95% of the TinyStories entries use <code>\n\n</code>, while 100% of Instruct data uses only a single newline. </p>
+      <p>When I was working on this project, the guidelines were still in the early phases, and we had measured a lot of the performance by perplexity. One of the neat properties of perplexity is its ability to be factored per token, and it allows us to learn where the biggest contributors to perplexity are for any given model.</p>
+      <h4>Investigation of Perplexity and Forgetting</h4>
+      <p>I started by taking the very obvious baseline model, which is to take the TinyStories model, train it for 200 more steps on the original data, then 500 steps on Instruct, finetuning with no concern for forgetting. This model clearly fails, and forgets much of the old task, as the perplexity on the old task rises significantly. Now, to analyze where this forgetting is happening, we can break down the perplexity formula. We have that</p>
+      <div class="method-equation" tabindex="0"><span>PPL = exp((1/N) ∑<sub>t=1</sub><sup>N</sup> ℓ<sub>t</sub>), &nbsp; ℓ<sub>t</sub> = −log P<sub>θ</sub>(x<sub>t</sub> | x<sub>&lt;t</sub>)</span></div>
+      <p>where <i>N</i> is the total number of tokens over the evaluation data. Now consider a partition of the token vocabulary such that a particular set of tokens <i>c</i> is of interest. Rearranging the log perplexity, we can get that</p>
+      <div class="method-equation" tabindex="0"><span>log PPL = (1/N) ∑<sub>c</sub> ∑<sub>xₜ ∈ c</sub> ℓ<sub>t</sub> = ∑<sub>c</sub> (N<sub>c</sub>/N) · ℓ̄<sub>c</sub></span></div>
+      <p>This formula essentially attributes log perplexity as the sum of log likelihoods, and here <i>N</i><sub>c</sub> represents the number of tokens in the corpus that belong to the set <i>c</i>, and then <span aria-label="mean loss in category c">ℓ̄<sub>c</sub></span> represents the mean NLL for tokens belonging to <i>c</i>. After phase 1&#x27;s training, the naive baseline has log perplexity 1.233, and then after phase 2, it has log perplexity 1.370 (on the regular TinyStories task). The difference is 0.137; if we let <i>c</i> = {<code>\n</code>}, the difference is 0.097. In fact, the newline difference between the two datasets is the cause for a significant portion of &#x27;forgetting&#x27; when measuring perplexity! </p>
+      <h4>Benchmark Design</h4>
+      <p>So, at this point, it becomes clear that perplexity is not really reliable at measuring performance. To measure our performance, we need to define our own benchmarks and metrics to know whether we&#x27;re making good progress. The principles that came to my mind were:</p>
+      <ul><li>We need to remove formatting differences from consideration if using anything for perplexity.</li><li>We need to establish baseline references, e.g. the naive baseline, the theoretical ceilings, and intermediate points.</li><li>It should distinguish between clearly different models.</li><li>Both retention and ability to learn the new task should be equally evaluated.</li></ul>
+      <p>Designing the instruction benchmark is relatively easy, as we just need to measure whether the model follows instructions. On the retention side, I am interested in measuring the model&#x27;s tolerance of story quality. In general, most of my benchmark entries of this sort did not measure a generation task, but rather a ranking task: given a setting or story, the model should rank the most reasonable choice of words correctly. For example:</p>
+      <p>Correct version: “Femi lived on a farm... the brown hen had laid <strong>three eggs</strong> in the straw. … (three paragraphs later) … She cooked all <strong>three eggs</strong> for breakfast.”</p>
+      <p>Edited version: “She cooked all <strong>five eggs</strong> for breakfast.”</p>
+      <p>Here, the model should assign a higher likelihood to the correct version than the edited version, which would count as a &#x27;correct&#x27; answer. The same idea carries into many different settings, and overall the benchmark consists of 1,250 entries written by Claude to test these scenarios.</p>
+      <h4>Methods for Mission 3</h4>
+      <p>Now that we&#x27;ve established a means of evaluation, we propose a few basic approaches to improving our score. Looking at replay first, a sweep gave replay <i>p</i> = 0.25 a score of 0.517 retention and 0.555 instruction, but these numbers are meaningless without anchoring them to some baselines. Additionally, 200 steps on the original task (a phase 1 model) gets 0.501 retention score, and 700 steps (if we had dedicated all finetuning to the original task) gets 0.513 retention. Essentially, what we&#x27;ve seemed to find out is that the model, apart from formatting differences, isn&#x27;t really forgetting much of the old task. It still knows how to write stories, as the instruct model still writes coherent stories, just subject to additional tasks. We also noticed that the naive baseline gets 0.550 instruction score, so our replay method basically gets the best of both worlds, around the best retention and instruction score possible.</p>
+      <p>What this suggests, essentially, is that we are no longer dealing with a catastrophic forgetting problem. Instead, we want to learn either task as fast as possible, as the training budget we are allocated is quite limited. We took the Instruct-33M fully finetuned model to use as a reference for how good our instruction model could get, and on our instruction half, that model scored 0.857. So, our goal is to approach that as much as possible in our limited training budget.</p>
+      <p>Squeezing hyperparameters with replay and just doing general grid search gives us a combination that now gets 0.528 / 0.552, a slight improvement.</p>
+      <p>The biggest improvement comes from a postprocessing trick called classifier-free guidance (Stay on topic with Classifier-Free Guidance, ICML 2024). The concept is as follows: run the model twice, once with the instructions (c) and once without them. When decoding, compare the difference between generations, and upweight any token that became more likely when you generate with the conditional model. Mathematically,</p>
+      <div class="method-equation" tabindex="0"><span>log P̂(w<sub>i</sub> | w<sub>&lt;i</sub>, c) = log P(w<sub>i</sub> | w<sub>&lt;i</sub>)<br> + γ [log P(w<sub>i</sub> | w<sub>&lt;i</sub>, c) − log P(w<sub>i</sub> | w<sub>&lt;i</sub>)]</span></div>
+      <p>This bumps our instruction score to 0.635 from 0.552! It&#x27;s a big improvement in terms of following random words and sentences, but, for our benchmark&#x27;s evaluation purposes, much of it still depends on the internal model&#x27;s probabilities, and therefore a lot is still unchanged. </p>
+      <h4>Learnings and Takeaways</h4>
+      <p>On the staff benchmark, we ended up placing second only to Prof. Malladi&#x27;s solution.</p>
+      <p>With more time and another attempt, after learning that story quality is not really affected by training on Instruct much, we should have searched for other things that the model loses when learning Instruct. The biggest thing in this aspect is header echo: models trained on Instruct, then evaluated on the original task, tend to make up their own instructions before generating. This would have been a great identifier for retention quality. In general, though, the takeaways I would always apply for other projects would be:</p>
+      <ul><li>Always look at your data!</li><li>Make sure that you have a trustworthy evaluation that you can develop on.</li><li>Use whatever tricks you need, whether it&#x27;s preprocessing, training, or postprocessing, and don&#x27;t focus on one area only!</li></ul>
+    </article>
+  </details>
+  <section id="peer-results" aria-labelledby="peer-heading">
+    <div class="section-heading"><h3 id="peer-heading">Peer benchmark</h3></div>
+    <div class="table-toolbar"><label for="peer-benchmark">Benchmark by <select id="peer-benchmark"></select></label><label for="peer-order">Sort best first by <select id="peer-order"><option value="Submitted">Original score</option><option value="Rerun">Rerun score</option></select></label><a id="peer-writeup" target="_blank" rel="noopener">Read benchmark write-up ↗</a></div>
+    <div class="results-table-scroll" tabindex="0" role="region" aria-label="Peer benchmark scores, scroll horizontally on small screens"><table class="results-table peer-table"><caption id="peer-caption" class="sr-only"></caption><thead><tr><th scope="col">Evaluated model / team</th><th scope="col">Original (submitted)</th><th scope="col">Rerun</th></tr></thead><tbody id="peer-rows"></tbody></table></div>
+  </section>
+  </div>
+  <noscript><p>Enable JavaScript to browse the mission tables.</p></noscript>
+  <footer class="results-footer"><a href="project.html">← Project overview</a></footer>
+</main>
+</body></html>
