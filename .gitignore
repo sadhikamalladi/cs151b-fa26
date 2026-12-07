@@ -2,3 +2,6 @@
 .sites-runtime/
 dist/
 .openai/
+
+# Instructor project code belongs in the private project repository.
+/project/
